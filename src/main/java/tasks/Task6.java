@@ -2,10 +2,8 @@ package tasks;
 
 import common.Area;
 import common.Person;
-import java.util.Collection;
-import java.util.HashSet;
-import java.util.Map;
-import java.util.Set;
+
+import java.util.*;
 
 /*
 Имеются
@@ -19,6 +17,27 @@ public class Task6 {
   public static Set<String> getPersonDescriptions(Collection<Person> persons,
                                                   Map<Integer, Set<Integer>> personAreaIds,
                                                   Collection<Area> areas) {
-    return new HashSet<>();
+    Set<String> result = new HashSet<>();
+
+    for (Person person : persons) {
+      Set<Integer> areaIds = personAreaIds.get(person.id());
+
+      List<String> areasNames = areaIds.stream()
+          .map(id -> areas.stream()
+              .filter(area -> area.getId().equals(id))
+              .findFirst()
+              .map(Area::getName)
+              .orElse(""))
+          .toList();
+
+
+      List<String> merged = areasNames.stream()
+          .map(areaName -> person.firstName() + " - " + areaName)
+          .toList();
+
+      result.addAll(merged);
+    }
+
+    return result;
   }
 }

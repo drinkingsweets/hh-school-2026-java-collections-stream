@@ -2,9 +2,9 @@ package tasks;
 
 import common.Person;
 import common.PersonService;
-import java.util.Collections;
-import java.util.List;
-import java.util.Set;
+
+import java.util.*;
+import java.util.stream.Collectors;
 
 /*
 Задача 1
@@ -23,6 +23,20 @@ public class Task1 {
 
   public List<Person> findOrderedPersons(List<Integer> personIds) {
     Set<Person> persons = personService.findPersons(personIds);
-    return Collections.emptyList();
+    Map<Integer, Person> searchIndex = new HashMap<>();
+
+    for (Person person : persons) {
+      searchIndex.put(person.id(), person);
+    }
+
+    List<Person> sortedPersons = personIds.stream()
+        .map(personId -> searchIndex.get(personId))
+        .toList();
+    return sortedPersons;
   }
+
+  /*
+  Временная сложность О(n + m), где n = persons.size(), m = personIds.size(), тк два прохода всего:
+  первый для создания мапы индекса поиска, второй для создания sortedPersons
+   */
 }
