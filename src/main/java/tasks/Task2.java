@@ -6,6 +6,7 @@ import java.util.Collection;
 import java.util.Comparator;
 import java.util.List;
 import java.util.stream.Collectors;
+import java.util.stream.Stream;
 
 /*
 Задача 2
@@ -18,16 +19,9 @@ public class Task2 {
   public static List<Person> combineAndSortWithLimit(Collection<Person> persons1,
                                                      Collection<Person> persons2,
                                                      int limit) {
-    List<Person> mergedPersons = new ArrayList<>();
-
-    mergedPersons.addAll(persons1);
-    mergedPersons.addAll(persons2);
-
-    List<Person> result = mergedPersons.stream()
-        .sorted((o1, o2) -> o1.createdAt().compareTo(o2.createdAt()))
+    return Stream.concat(persons1.stream(), persons2.stream())
+        .sorted(Comparator.comparing(Person::createdAt))
         .limit(limit)
         .toList();
-
-    return result;
   }
 }

@@ -22,21 +22,23 @@ public class Task8 {
   }
 
   public Set<PersonWithResumes> enrichPersonsWithResumes(Collection<Person> persons) {
-    Set<PersonWithResumes> personWithResumes = new LinkedHashSet<>();
-
     List<Integer> allIds = persons.stream()
         .map(Person::id)
         .toList();
-    Set<Resume> allResumes = personService.findResumes(allIds);
 
+    Map<Integer, Set<Resume>> resumesByPersonId = personService.findResumes(allIds)
+        .stream()
+        .collect(Collectors.groupingBy(
+            Resume::personId,
+            Collectors.toSet()
+        ));
+
+    Set<PersonWithResumes> result = new LinkedHashSet<>();
     persons.forEach(person -> {
-      Set<Resume> personsResumes = allResumes.stream()
-          .filter(resume -> resume.personId().equals(person.id()))
-          .collect(Collectors.toSet());
-
-      personWithResumes.add(new PersonWithResumes(person, personsResumes));
+      Set<Resume> resumes = resumesByPersonId.getOrDefault(person.id(), Set.of());
+      result.add(new PersonWithResumes(person, resumes));
     });
 
-    return personWithResumes;
+    return result;
   }
 }

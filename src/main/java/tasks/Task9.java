@@ -21,6 +21,7 @@ public class Task9 {
   // Конвертируем начиная со второй
   public List<String> getNames(List<Person> persons) {
     // перепишем стримом, чтобы было приятнее + читаемее
+//    также не меняем исходные данные, чтобы другие методы получали исходный список
     return persons.stream()
         .skip(1) // пропустили фальш-персону
         .map(Person::firstName)
@@ -38,10 +39,10 @@ public class Task9 {
 
   // Тут фронтовая логика, делаем за них работу - склеиваем ФИО
   public String convertPersonToString(Person person) {
-    return String.join(" ", // соберем в список непустые значения и склеим джоином
-        Stream.of(person.secondName(), person.firstName(), person.middleName())
-            .filter(Objects::nonNull) // проверка, что объект не null
-            .toList());
+    return Stream.of(person.secondName(), person.firstName(), person.middleName())
+        .filter(Objects::nonNull)
+        .filter(s -> !s.isEmpty())
+        .collect(Collectors.joining(" "));  // возможно речь про Collectors.joining(), но в презентации не нашел его
   }
 
   // словарь id персоны -> ее имя
@@ -50,7 +51,8 @@ public class Task9 {
     return persons.stream()
         .collect(Collectors.toMap( // собираем в мапу
             Person::id,
-            this::convertPersonToString // ссылаемся на метод в этом же классе на конвертацию в ФИО
+            this::convertPersonToString, // ссылаемся на метод в этом же классе на конвертацию в ФИО
+            (oldValue, newValue) -> oldValue // код до этого игнорил дубликаты, теперь при дубликатах оставляем первое значение
         ));
   }
 

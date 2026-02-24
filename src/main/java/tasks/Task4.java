@@ -22,13 +22,9 @@ public class Task4 {
   }
 
   public List<ApiPersonDto> convert(List<Person> persons) {
-    List<ApiPersonDto> apiPersonDtos = new ArrayList<>();
-
-    persons.forEach(person -> {
-      apiPersonDtos.add(personConverter.convert(person));
-    });
-
-    return apiPersonDtos;
+    return persons.stream()
+        .map(personConverter::convert)
+        .toList();
 
   }
 

@@ -4,6 +4,7 @@ import common.Area;
 import common.Person;
 
 import java.util.*;
+import java.util.stream.Collectors;
 
 /*
 Имеются
@@ -17,25 +18,22 @@ public class Task6 {
   public static Set<String> getPersonDescriptions(Collection<Person> persons,
                                                   Map<Integer, Set<Integer>> personAreaIds,
                                                   Collection<Area> areas) {
+    Map<Integer, String> areaNameIndex = areas.stream()
+        .collect(Collectors.toMap(Area::getId, Area::getName));
+
     Set<String> result = new HashSet<>();
 
     for (Person person : persons) {
       Set<Integer> areaIds = personAreaIds.get(person.id());
+      if (areaIds == null || areaIds.isEmpty()) {
+        continue;
+      }
 
-      List<String> areasNames = areaIds.stream()
-          .map(id -> areas.stream()
-              .filter(area -> area.getId().equals(id))
-              .findFirst()
-              .map(Area::getName)
-              .orElse(""))
-          .toList();
-
-
-      List<String> merged = areasNames.stream()
+      areaIds.stream()
+          .map(areaNameIndex::get)
+          .filter(Objects::nonNull)
           .map(areaName -> person.firstName() + " - " + areaName)
-          .toList();
-
-      result.addAll(merged);
+          .forEach(result::add);
     }
 
     return result;

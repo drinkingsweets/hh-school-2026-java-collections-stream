@@ -4,6 +4,7 @@ import common.Person;
 import common.PersonService;
 
 import java.util.*;
+import java.util.function.Function;
 import java.util.stream.Collectors;
 
 /*
@@ -23,16 +24,12 @@ public class Task1 {
 
   public List<Person> findOrderedPersons(List<Integer> personIds) {
     Set<Person> persons = personService.findPersons(personIds);
-    Map<Integer, Person> searchIndex = new HashMap<>();
+    Map<Integer, Person> searchIndex = persons.stream()
+        .collect(Collectors.toMap(Person::id, Function.identity()));
 
-    for (Person person : persons) {
-      searchIndex.put(person.id(), person);
-    }
-
-    List<Person> sortedPersons = personIds.stream()
+    return personIds.stream()
         .map(personId -> searchIndex.get(personId))
         .toList();
-    return sortedPersons;
   }
 
   /*
