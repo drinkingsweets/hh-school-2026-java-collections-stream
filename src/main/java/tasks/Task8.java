@@ -4,8 +4,9 @@ import common.Person;
 import common.PersonService;
 import common.PersonWithResumes;
 import common.Resume;
-import java.util.Collection;
-import java.util.Set;
+
+import java.util.*;
+import java.util.stream.Collectors;
 
 /*
   Еще один вариант задачи обогащения
@@ -21,7 +22,23 @@ public class Task8 {
   }
 
   public Set<PersonWithResumes> enrichPersonsWithResumes(Collection<Person> persons) {
-    Set<Resume> resumes = personService.findResumes(Set.of());
-    return Set.of();
+    List<Integer> allIds = persons.stream()
+        .map(Person::id)
+        .toList();
+
+    Map<Integer, Set<Resume>> resumesByPersonId = personService.findResumes(allIds)
+        .stream()
+        .collect(Collectors.groupingBy(
+            Resume::personId,
+            Collectors.toSet()
+        ));
+
+    Set<PersonWithResumes> result = new LinkedHashSet<>();
+    persons.forEach(person -> {
+      Set<Resume> resumes = resumesByPersonId.getOrDefault(person.id(), Set.of());
+      result.add(new PersonWithResumes(person, resumes));
+    });
+
+    return result;
   }
 }
